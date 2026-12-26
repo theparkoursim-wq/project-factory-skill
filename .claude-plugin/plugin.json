@@ -1,0 +1,8 @@
+{
+  "name": "project-factory",
+  "version": "0.1.0",
+  "description": "Turn a niche into a factory that produces finished, original projects.",
+  "author": { "name": "theparkoursim-wq" },
+  "repository": "https://github.com/theparkoursim-wq/project-factory-skill",
+  "license": "MIT"
+}

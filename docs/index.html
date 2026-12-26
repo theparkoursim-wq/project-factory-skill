@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What your pay is worth in another country | purchasing power calculators</title>
+<meta name="description" content="Five calculators for money across countries: purchasing power of remote pay, salary when you move, average exchange rates and GDP. Open World Bank data, with the arithmetic shown.">
+<meta name="theme-color" content="#DCE8F5">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%23DCE8F5'/><g fill='none' stroke='%2310233F'><circle cx='8' cy='8' r='6.5'/><circle cx='8.6' cy='7.6' r='4'/></g><circle cx='9' cy='7.4' r='1.8' fill='%23B00040'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="desk">
+    <nav id="tools" aria-label="Calculators"></nav>
+    <h1 id="question"></h1>
+    <form id="form"></form>
+    <div role="status">
+      <p id="say"></p>
+      <ul id="steps"></ul>
+    </div>
+    <p id="out"></p>
+  </section>
+  <section class="field" aria-labelledby="chart-title">
+    <h2 id="chart-title">Rich countries are expensive countries</h2>
+    <p>Each dot is a country. The lines join places where countries crowd together, the way isobars join equal pressure.</p>
+    <svg id="chart" role="img" aria-label="Countries by income per person and price level. The data is in the table below."></svg>
+    <div id="tip" hidden></div>
+  </section>
+</main>
+<details>
+  <summary>All countries in the data</summary>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Country</th><th scope="col">Year</th><th scope="col">Currency</th><th scope="col">Per US$</th><th scope="col">PPP rate</th><th scope="col">Price level, US = 100</th><th scope="col">GDP per person, US$</th></tr></thead>
+    <tbody id="table"></tbody>
+  </table></div>
+</details>
+<footer>
+  <p>Exchange rates, purchasing power, GDP and population: <a href="https://data.worldbank.org/indicator/PA.NUS.PPP">World Bank</a>, CC BY 4.0. Currency codes: Unicode CLDR. Built as the example for <a href="https://github.com/theparkoursim-wq/project-factory-skill">project-factory-skill</a>.</p>
+</footer>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>
