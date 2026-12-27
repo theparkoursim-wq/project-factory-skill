@@ -68,6 +68,12 @@ class Preflight(unittest.TestCase):
         self.assertEqual(len(preflight.scan_text("a.webp", real, binary=True)), 1)
         self.assertEqual(len(preflight.scan_text("a.txt", noise)), 1)
 
+    def test_only_the_author_line_of_a_font_licence_may_have_an_address(self):
+        line = "Copyright (c) 2010, A Designer (person" + "@mail.com)"
+        self.assertEqual(preflight.scan_text("assets/OFL-Font.txt", line), [])
+        self.assertEqual(len(preflight.scan_text("README.md", line)), 1)
+        self.assertEqual(len(preflight.scan_text("assets/OFL-Font.txt", "Write to person" + "@mail.com")), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

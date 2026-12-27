@@ -22,6 +22,7 @@ EMAIL = r"\b[\w.+-]+@[\w-]+\.[\w.-]*[A-Za-z]\b"
 BINARY_EMAIL = r"(?i)\b[\w.+-]{3,}@[\w-]{3,}\.(?:com|net|org|edu|gov|io|co|dev|app|es|mx|uk|us|de|fr)\b"
 SAFE_EMAIL = re.compile(r"@(?:users\.noreply\.github\.com|(?:[\w-]+\.)*example(?:\.\w+)?|noreply\.\w+)|^(?:git|noreply)@|\.(?:png|jpg|svg|webp)$", re.I)
 PRIVATE_NAMES = re.compile(r"(^|/)(\.env(\..+)?|id_[a-z0-9]+|.*\.(pem|pfx|key)|credentials\.json|.*(resume|curriculum|passport).*\.(pdf|docx?))$", re.I)
+FONT_LICENSE = re.compile(r"(^|/)OFL[\w.-]*\.txt$")
 MAX_BYTES = 5_000_000
 
 
@@ -37,7 +38,9 @@ def scan_text(name, text, block=(), binary=False):
         out += [f"{where}: looks like a {kind}" for kind, rx in SECRETS.items() if re.search(rx, line)]
         if re.search(HOME, line):
             out.append(f"{where}: path to a personal folder")
-        out += [f"{where}: email address" for m in re.findall(BINARY_EMAIL if binary else EMAIL, line) if not SAFE_EMAIL.search(m)]
+        # A font's licence names its author, and that line must be kept as it is.
+        if not (FONT_LICENSE.search(name) and line.startswith("Copyright")):
+            out += [f"{where}: email address" for m in re.findall(BINARY_EMAIL if binary else EMAIL, line) if not SAFE_EMAIL.search(m)]
         out += [f"{where}: blocked word" for w in block if w.lower() in line.lower()]
     return out
 
