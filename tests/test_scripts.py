@@ -62,6 +62,12 @@ class Preflight(unittest.TestCase):
             self.assertIn(part, found)
         self.assertNotIn(token, found)
 
+    def test_picture_bytes_are_not_addresses_but_real_ones_are_found(self):
+        noise, real = "x" + "@b3.kQ", "person" + "@mail.com"
+        self.assertEqual(preflight.scan_text("a.webp", noise, binary=True), [])
+        self.assertEqual(len(preflight.scan_text("a.webp", real, binary=True)), 1)
+        self.assertEqual(len(preflight.scan_text("a.txt", noise)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

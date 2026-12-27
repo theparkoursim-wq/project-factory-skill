@@ -18,6 +18,8 @@ SECRETS = {
 }
 HOME = r"[A-Za-z]:[\\/]+Users[\\/]+\w+|/(?:home|Users)/[a-z]\w+/"
 EMAIL = r"\b[\w.+-]+@[\w-]+\.[\w.-]*[A-Za-z]\b"
+# Compressed pictures hold short strings that look like addresses by chance; real ones are longer.
+BINARY_EMAIL = r"(?i)\b[\w.+-]{3,}@[\w-]{3,}\.(?:com|net|org|edu|gov|io|co|dev|app|es|mx|uk|us|de|fr)\b"
 SAFE_EMAIL = re.compile(r"@(?:users\.noreply\.github\.com|(?:[\w-]+\.)*example(?:\.\w+)?|noreply\.\w+)|^(?:git|noreply)@|\.(?:png|jpg|svg|webp)$", re.I)
 PRIVATE_NAMES = re.compile(r"(^|/)(\.env(\..+)?|id_[a-z0-9]+|.*\.(pem|pfx|key)|credentials\.json|.*(resume|curriculum|passport).*\.(pdf|docx?))$", re.I)
 MAX_BYTES = 5_000_000
@@ -27,7 +29,7 @@ def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True).stdout.decode("utf-8", "replace")
 
 
-def scan_text(name, text, block=()):
+def scan_text(name, text, block=(), binary=False):
     """Findings never include a matched secret, only where it is."""
     out = []
     for number, line in enumerate(text.splitlines(), 1):
@@ -35,7 +37,7 @@ def scan_text(name, text, block=()):
         out += [f"{where}: looks like a {kind}" for kind, rx in SECRETS.items() if re.search(rx, line)]
         if re.search(HOME, line):
             out.append(f"{where}: path to a personal folder")
-        out += [f"{where}: email address" for m in re.findall(EMAIL, line) if not SAFE_EMAIL.search(m)]
+        out += [f"{where}: email address" for m in re.findall(BINARY_EMAIL if binary else EMAIL, line) if not SAFE_EMAIL.search(m)]
         out += [f"{where}: blocked word" for w in block if w.lower() in line.lower()]
     return out
 
@@ -74,7 +76,7 @@ def check(root, block=()):
             out.append(f"{name}: {len(data) // 1_000_000} MB")
         # latin-1 keeps every byte, so paths inside binaries are found too.
         binary = b"\0" in data[:8000]
-        out += scan_text(name, data.decode("latin-1" if binary else "utf-8", "replace"), block)
+        out += scan_text(name, data.decode("latin-1" if binary else "utf-8", "replace"), block, binary)
     # Past commits are published as well.
     authors = subprocess.run(["git", "-C", str(root), "log", "--all", "--format=%ae%n%ce"], capture_output=True, text=True).stdout.split()
     try:
